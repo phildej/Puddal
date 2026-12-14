@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link href="https://googleapis.com|Cookie&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Christmas Card</title>
+
+    <!-- =====================================================================
+         YEARLY CARD SETTINGS: Update your Google Drive IDs (or full URLs) & text!
+         (Leave quotes empty "" if you don't want an image or text in that spot)
+    ====================================================================== -->
+    <script>
+        const CARD_SETTINGS = {
+            // 1. GOOGLE DRIVE FILE IDs (or paste full https://... URLs)
+            frontCoverID:  "1AZp8-748erO4tPwZXnmwOF7jY8CZRqNg", // Front cover background
+            insideLeftID:  "",                                  // Inside-left background (optional)
+            insertPhotoID: "1FDLkzJINMikYqq2-74j6JLmJ1uuqC7Nr", // Photo printed on the insert
+            insideRightID: "",                                  // Inside-right background behind text (optional)
+
+            // 2. CARD GREETING TEXT
+            frontTitle:    "Seasons Greetings!",
+            greetingHead:  "Wishing you All,",
+            greetingBody:  "Merry Christmas and a Happy New Year.",
+            signature:     "Philip and Judith"
+        };
+    </script>
+
+    <style>
+        body {
+            margin: 0;
+            width: 100%;
+            height: 100vh;
+            perspective: 1800px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background-color: #ececec;
+            overflow: hidden;
+            font-family: 'Archivo Narrow', sans-serif;
+        }
+
+        .hint {
+            margin-top: 25px;
+            font-size: 15px;
+            color: #666;
+            letter-spacing: 0.5px;
+            user-select: none;
+        }
+
+        .card {
+            transform-style: preserve-3d;
+            position: relative;
+            width: 300px;
+            height: 424px;
+            cursor: pointer;
+            transition: transform .6s ease-in-out;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .card.open,
+        .card:hover {
+            transform: translateX(150px);
+        }
+
+        h1 {
+            font-family: 'Cookie', serif;
+            font-size: 56px;
+            margin-top: 30px;
+            color: white;
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.65);
+        }
+
+        h5 {
+            font-family: 'Cookie', serif;
+            font-size: 32px;
+            margin: 15px 0;
+        }
+
+        p {
+            font-size: 20px;
+            line-height: 1.5;
+        }
+
+        .page img {
+            margin-top: 10px;
+            width: 100%;
+            max-height: 340px;
+            object-fit: contain;
+            transform: scaleX(-1);
+            border-radius: 8px;
+        }
+
+        /* Fallback colors if an image ID is left blank "" */
+        .front {
+            background: no-repeat center darkred;
+            background-size: cover;
+        }
+
+        .page {
+            background: no-repeat center #FFFFFF;
+            background-size: cover;
+        }
+
+        .back {
+            background: no-repeat center #F7F7F7;
+            background-size: cover;
+        }
+
+        .message {
+            margin-top: 60px;
+            color: #900909;
+        }
+
+        .front, .back, .page {
+            box-sizing: border-box;
+            transform-style: preserve-3d;
+            transform-origin: left center;
+            transition: transform .6s ease-in-out, box-shadow .6s ease-in-out;
+            position: absolute;
+            width: 300px;
+            height: 424px;
+            top: 0;
+            left: 0;
+            padding: 30px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, .18);
+        }
+
+        .card.open .front,
+        .card:hover .front {
+            transform: rotateY(-160deg);
+            box-shadow: 0 1.5em 3.5em 0 rgba(0, 0, 0, .25);
+        }
+
+        .card.open .page,
+        .card:hover .page {
+            transform: rotateY(-159deg);
+            box-shadow: 0 1.5em 3.5em 0 rgba(0, 0, 0, .25);
+        }
+
+        .card.open .back,
+        .card:hover .back {
+            transform: rotateY(-20deg);
+            box-shadow: 0 1.5em 3.5em 0 rgba(0, 0, 0, .25);
+        }
+
+        @media (max-width: 650px) {
+            .card {
+                transform: scale(0.58);
+            }
+            .card.open,
+            .card:hover {
+                transform: scale(0.58) translateX(150px);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card" onclick="this.classList.toggle('open')">
+        <!-- INSIDE RIGHT (Message side) -->
+        <div class="back" id="card-back">
+            <div class="message">
+                <h5 id="text-heading"></h5>
+                <p id="text-body"></p>
+                <h5 class="cookie" id="text-signature"></h5>
+            </div>
+        </div>
+
+        <!-- INSIDE LEFT / OPTIONAL INSERT -->
+        <div class="page" id="card-page">
+            <img id="card-insert-img" src="" alt="Insert Photo">
+        </div>
+
+        <!-- FRONT COVER -->
+        <div class="front" id="card-front">
+            <h1 id="text-front-title"></h1>
+        </div>
+    </div>
+
+    <div class="hint">Click or tap the card to open &amp; close</div>
+
+    <!-- Automatically populates the images and text from CARD_SETTINGS above -->
+        <!-- Automatically populates the images and text from CARD_SETTINGS above -->
+    <script>
+        function resolveImageUrl(val) {
+            var clean = val.trim();
+            if (clean.indexOf('http') === 0) {
+                return clean;
+            }
+            return 'https://drive.google.com/thumbnail?id=' + clean + '&sz=w1000';
+        }
+
+        // Apply Images
+        if (CARD_SETTINGS.frontCoverID.trim()) {
+            document.getElementById('card-front').style.backgroundImage = "url('" + resolveImageUrl(CARD_SETTINGS.frontCoverID) + "')";
+        }
+        if (CARD_SETTINGS.insideLeftID.trim()) {
+            document.getElementById('card-page').style.backgroundImage = "url('" + resolveImageUrl(CARD_SETTINGS.insideLeftID) + "')";
+        }
+        if (CARD_SETTINGS.insideRightID.trim()) {
+            document.getElementById('card-back').style.backgroundImage = "url('" + resolveImageUrl(CARD_SETTINGS.insideRightID) + "')";
+        }
+        if (CARD_SETTINGS.insertPhotoID.trim()) {
+            document.getElementById('card-insert-img').src = resolveImageUrl(CARD_SETTINGS.insertPhotoID);
+        } else {
+            document.getElementById('card-insert-img').style.display = 'none';
+        }
+
+        // Apply Text
+        document.getElementById('text-front-title').textContent = CARD_SETTINGS.frontTitle;
+        document.getElementById('text-heading').textContent     = CARD_SETTINGS.greetingHead;
+        document.getElementById('text-body').textContent        = CARD_SETTINGS.greetingBody;
+        document.getElementById('text-signature').textContent   = CARD_SETTINGS.signature;
+    </script>
+
+
+</body>
+</html>
